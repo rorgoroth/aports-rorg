@@ -1,29 +1,35 @@
 # Contributor:
 # Maintainer:
 pkgname=mtn
-pkgver=3.5.0
-pkgrel=6
+pkgver=4.0.0
+pkgrel=0
 pkgdesc="Movie Thumbnailer using FFmpeg"
-url="https://gitlab.com/movie_thumbnailer/$pkgname"
+url="https://github.com/rorgoroth/mtn"
 arch="all"
-license="GPL2"
-depends="ffmpeg gd"
-makedepends="ffmpeg-dev gd-dev"
-source="https://gitlab.com/movie_thumbnailer/$pkgname/-/archive/v$pkgver/$pkgname-v$pkgver.tar.gz"
-subpackages="$pkgname-doc"
-options="!check"
-builddir="$srcdir/$pkgname-v$pkgver"
+license="GPL-2.0-or-later"
+depends="font-dejavu"
+makedepends="ffmpeg-dev gd-dev pkgconf"
+subpackages="
+	$pkgname-doc
+	$pkgname-bash-completion
+	$pkgname-zsh-completion
+	"
+source="$pkgname-$pkgver.tar.gz::https://github.com/rorgoroth/mtn/archive/refs/tags/v$pkgver.tar.gz"
+options="!check" # no test suite usable at build time
 
 build() {
-    cd "$builddir"/src
-    make
+	make -C src USER_CFLAGS="$CFLAGS $CPPFLAGS $LDFLAGS"
 }
 
 package() {
-	cd "$builddir"/src
-    make DESTDIR="$pkgdir" PREFIX="/usr" install
+	make -C src DESTDIR="$pkgdir" PREFIX=/usr install
+
+	install -Dm644 completions/mtn \
+		"$pkgdir"/usr/share/bash-completion/completions/mtn
+	install -Dm644 completions/_mtn \
+		"$pkgdir"/usr/share/zsh/site-functions/_mtn
 }
 
 sha512sums="
-78ce374bcc759762c5b13dccde45f12efa887ca452e20ece30a022e1485c70f4a879ef29ed645b5be96659015a2ba79b7e39091fa76c622ba7574abb95bbc95e  mtn-v3.5.0.tar.gz
+8df2a26a0f88c72618d44456463e23e8b222a48ac83d54ba9f51d3e7676f04b8543186c602302625b6c01dd58465719b1263a2b6b36d4a70ce59841b6969213e  mtn-4.0.0.tar.gz
 "
